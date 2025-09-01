@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>API Login Test - LAUTECH Health Centre</title>
+    <style>
+        body { 
+            font-family: Arial, sans-serif; 
+            margin: 20px; 
+            background: #f5f5f5; 
+        }
+        .container { 
+            max-width: 1000px; 
+            margin: 0 auto; 
+        }
+        .card { 
+            background: white; 
+            padding: 20px; 
+            border-radius: 8px; 
+            margin: 20px 0; 
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1); 
+        }
+        .success { color: #28a745; }
+        .error { color: #dc3545; }
+        .info { color: #007bff; }
+        input, button, select { 
+            padding: 10px; 
+            margin: 5px; 
+            border: 1px solid #ddd; 
+            border-radius: 4px; 
+            font-size: 14px;
+        }
+        button { 
+            background: #007bff; 
+            color: white; 
+            cursor: pointer; 
+            border: none;
+        }
+        button:hover { background: #0056b3; }
+        button:disabled { 
+            background: #6c757d; 
+            cursor: not-allowed; 
+        }
+        pre { 
+            background: #f8f9fa; 
+            padding: 15px; 
+            border-radius: 4px; 
+            overflow-x: auto; 
+            max-height: 400px;
+        }
+        .token-display { 
+            background: #d4edda; 
+            padding: 10px; 
+            border-radius: 4px; 
+            word-break: break-all; 
+            margin: 10px 0;
+        }
+        .url-test {
+            background: #fff3cd;
+            padding: 10px;
+            border-radius: 4px;
+            margin: 10px 0;
+        }
+        .form-row {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin: 10px 0;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>LAUTECH Health Centre - API Test Tool</h1>
+        
+        <!-- URL Configuration -->
+        <div class="card">
+            <h2>🔗 API Configuration</h2>
+            <div class="form-row">
+                <label>Base URL:</label>
+                <input type="text" id="baseUrl" value="http://localhost/swepgroup2/api" style="flex: 1;">
+                <button onclick="updateUrls()">Update URLs</button>
+            </div>
+            <div class="url-test">
+                <strong>Testing URLs:</strong><br>
+                Login: <span id="loginUrl">http://localhost/swepgroup2/api/auth/login.php</span><br>
+                Dashboard: <span id="dashboardUrl">http://localhost/swepgroup2/api/dashboard/index.php</span>
+            </div>
+        </div>
+
+        <!-- Endpoint Test -->
+        <div class="card">
+            <h2>🔍 1. Test Endpoint Availability</h2>
+            <button onclick="testEndpoints()">Test All Endpoints</button>
+            <div id="endpointResult"></div>
+        </div>
+
+        <!-- Login Test -->
+        <div class="card">
+            <h2>🔐 2. Test Login</h2>
+            <div class="form-row">
+                <label>Username:</label>
+                <input type="text" id="username" value="admin">
+                <label>Password:</label>
+                <input type="password" id="password" value="admin123">
+                <button onclick="testLogin()">Login</button>
+            </div>
+            <div id="loginResult"></div>
+        </div>
+
+        <!-- Dashboard Test -->
+        <div class="card">
+            <h2>📊 3. Test Dashboard (Login Required)</h2>
+            <button onclick="testDashboard()" id="dashboardBtn" disabled>Test Dashboard</button>
+            <div id="dashboardResult"></div>
+        </div>
+
+        <!-- Database Test -->
+        <div class="card">
+            <h2>🗄️ 4. Test Database Connection</h2>
+            <button onclick="testDatabase()">Test Database</button>
+            <div id="databaseResult"></div>
+        </div>
+    </div>
+
+    <script>
+        let authToken = null;
+        let baseUrl = 'http://localhost/swepgroup2/api';
+
+        function updateUrls() {
+            baseUrl = document.getElementById('baseUrl').value.replace(/\/$/, '');
+            document.getElementById('loginUrl').textContent = `${baseUrl}/auth/login.php`;
+            document.getElementById('dashboardUrl').textContent = `${baseUrl}/dashboard/index.php`;
+            log('endpointResult', 'URLs updated!', 'success');
+        }
+
+        function log(elementId, message, type = 'info') {
+            const element = document.getElementById(elementId);
+            const timestamp = new Date().toLocaleTimeString();
+            const className = type === 'error' ? 'error' : type === 'success' ? 'success' : 'info';
+            element.innerHTML += `<p class="${className}">[${timestamp}] ${message}</p>`;
+        }
+
+        function clearLog(elementId) {
+            document.getElementById(elementId).innerHTML = '';
+        }
+
+        async function testEndpoints() {
+            clearLog('endpointResult');
+            log('endpointResult', 'Testing endpoint availability...');
+
+            const endpoints = [
+                { name: 'Login', url: `${baseUrl}/auth/login.php` },
+                { name: 'Dashboard', url: `${baseUrl}/dashboard/index.php` }
+            ];
+
+            for (const endpoint of endpoints) {
+                try {
+                    log('endpointResult', `Testing ${endpoint.name}: ${endpoint.url}`);
+                    
+                    const response = await fetch(endpoint.url, {
+                        method: 'GET',
+                        headers: { 'Content-Type': 'application/json' }
+                    });
+
+                    log('endpointResult', `${endpoint.name} - Status: ${response.status}`);
+
+                    if (response.status === 404) {
+                        log('endpointResult', `❌ ${endpoint.name} - File not found!`, 'error');
+                    } else if (response.status === 405) {
+                        log('endpointResult', `✅ ${endpoint.name} - Endpoint exists (Method not allowed is expected)`, 'success');
+                    } else if (response.status === 401) {
+                        log('endpointResult', `✅ ${endpoint.name} - Endpoint exists (Unauthorized is expected)`, 'success');
+                    } else {
+                        log('endpointResult', `⚠️ ${endpoint.name} - Unexpected status: ${response.status}`, 'info');
+                    }
+
+                    const text = await response.text();
+                    if (text && text.length < 500) {
+                        log('endpointResult', `Response: ${text}`);
+                    }
+
+                } catch (error) {
+                    log('endpointResult', `❌ ${endpoint.name} - Connection failed: ${error.message}`, 'error');
+                }
+            }
+        }
+
+        async function testLogin() {
+            clearLog('loginResult');
+            const username = document.getElementById('username').value;
+            const password = document.getElementById('password').value;
+
+            if (!username || !password) {
+                log('loginResult', 'Please enter username and password', 'error');
+                return;
+            }
+
+            log('loginResult', `Attempting login with: ${username} / ${password}`);
+            log('loginResult', `URL: ${baseUrl}/auth/login.php`);
+
+            try {
+                const response = await fetch(`${baseUrl}/auth/login.php`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        username: username,
+                        password: password
+                    })
+                });
+
+                log('loginResult', `Response status: ${response.status}`);
+
+                const data = await response.json();
+                log('loginResult', `<pre>${JSON.stringify(data, null, 2)}</pre>`);
+
+                if (response.ok && (data.access_token || data.data?.access_token)) {
+                    authToken = data.access_token || data.data.access_token;
+                    log('loginResult', '✅ Login successful!', 'success');
+                    log('loginResult', `<div class="token-display">Token: ${authToken}</div>`);
+                    document.getElementById('dashboardBtn').disabled = false;
+                } else {
+                    log('loginResult', '❌ Login failed', 'error');
+                    if (data.message) {
+                        log('loginResult', `Error: ${data.message}`, 'error');
+                    }
+                }
+            } catch (error) {
+                log('loginResult', `❌ Connection error: ${error.message}`, 'error');
+                log('loginResult', 'Possible issues:', 'error');
+                log('loginResult', '• Check if XAMPP/WAMP is running', 'error');
+                log('loginResult', '• Verify the file path exists', 'error');
+                log('loginResult', '• Check for PHP syntax errors', 'error');
+            }
+        }
+
+        async function testDashboard() {
+            clearLog('dashboardResult');
+            
+            if (!authToken) {
+                log('dashboardResult', 'Please login first to get an access token', 'error');
+                return;
+            }
+
+            log('dashboardResult', 'Testing dashboard with token...');
+            log('dashboardResult', `URL: ${baseUrl}/dashboard/index.php`);
+
+            try {
+                const response = await fetch(`${baseUrl}/dashboard/index.php`, {
+                    method: 'GET',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${authToken}`
+                    }
+                });
+
+                log('dashboardResult', `Response status: ${response.status}`);
+
+                const data = await response.json();
+                log('dashboardResult', `<pre>${JSON.stringify(data, null, 2)}</pre>`);
+
+                if (response.ok) {
+                    log('dashboardResult', '✅ Dashboard access successful!', 'success');
+                } else {
+                    log('dashboardResult', '❌ Dashboard access failed', 'error');
+                }
+            } catch (error) {
+                log('dashboardResult', `❌ Connection error: ${error.message}`, 'error');
+            }
+        }
+
+        async function testDatabase() {
+            clearLog('databaseResult');
+            log('databaseResult', 'Testing database connection...');
+
+            const testUrl = `${baseUrl}/../test_connection.php`;
+            log('databaseResult', `Testing: ${testUrl}`);
+
+            try {
+                const response = await fetch(testUrl);
+                const text = await response.text();
+                
+                if (response.ok) {
+                    log('databaseResult', '✅ Database test page accessible', 'success');
+                    log('databaseResult', `<pre>${text}</pre>`);
+                } else {
+                    log('databaseResult', '❌ Database test failed', 'error');
+                    log('databaseResult', `Status: ${response.status}`);
+                }
+            } catch (error) {
+                log('databaseResult', `❌ Connection error: ${error.message}`, 'error');
+                log('databaseResult', 'Create test_connection.php file to test database', 'info');
+            }
+        }
+
+        // Initialize
+        window.onload = function() {
+            updateUrls();
+            testEndpoints();
+        };
+    </script>
+</body>
+</html>

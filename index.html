@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LAUTECH Health Centre - Medical Record System</title>
+    <link rel="stylesheet" href="./style.css">
+  
+</head>
+<body>
+    <div class="container">
+       
+     <!-- Header -->
+<div class="header">
+    <div class="header-main">
+        <h1>
+            <img src="./LAUTECH_LAUTECH-Logo_0.png" 
+                 alt="LAUTECH Logo" 
+                 width="90" 
+                 height="90" 
+                 class="header-logo">
+            LAUTECH Health Centre
+        </h1>
+    </div>
+    <p class="header-subtitle">Digital Medical Record System - Prof Justice E.O</p>
+    <div class="user-info">
+        <span>Welcome, Admin</span>
+        <button class="btn btn-logout" onclick="logout()">Logout</button>
+    </div>
+</div>
+
+        <!-- Navigation Tabs -->
+        <div class="nav-tabs">
+            <button class="nav-tab active" onclick="showTab('dashboard')">
+                📊 Dashboard
+            </button>
+            <button class="nav-tab" onclick="showTab('patients')">
+                👥 Patients
+            </button>
+            <button class="nav-tab" onclick="showTab('appointments')">
+                📅 Appointments
+            </button>
+            <button class="nav-tab" onclick="showTab('inventory')">
+                📦 Drug Inventory
+            </button>
+            <button class="nav-tab" onclick="showTab('referrals')">
+                🏥 Referrals
+            </button>
+        </div>
+
+        <!-- Dashboard Tab -->
+        <div id="dashboard" class="tab-content active">
+            <div class="stats-grid">
+                <div class="stat-card blue">
+                    <div class="stat-header">
+                        <div class="stat-icon blue">👥</div>
+                    </div>
+                    <div class="stat-value" id="totalPatients">0</div>
+                    <div class="stat-label">Total Patients</div>
+                </div>
+                <div class="stat-card green">
+                    <div class="stat-header">
+                        <div class="stat-icon green">📅</div>
+                    </div>
+                    <div class="stat-value" id="todayAppointments">0</div>
+                    <div class="stat-label">Today's Appointments</div>
+                </div>
+                <div class="stat-card red">
+                    <div class="stat-header">
+                        <div class="stat-icon red">⚠️</div>
+                    </div>
+                    <div class="stat-value" id="lowStock">0</div>
+                    <div class="stat-label">Low Stock Items</div>
+                </div>
+                <div class="stat-card yellow">
+                    <div class="stat-header">
+                        <div class="stat-icon yellow">🏥</div>
+                    </div>
+                    <div class="stat-value" id="pendingReferrals">0</div>
+                    <div class="stat-label">Pending Referrals</div>
+                </div>
+            </div>
+
+            <div class="alert alert-success" id="systemAlert" style="display: none;">
+                System is running smoothly. All services are operational.
+            </div>
+        </div>
+
+        <!-- Patients Tab -->
+        <div id="patients" class="tab-content">
+            <div class="section-header">
+                <h2 class="section-title">Patient Records</h2>
+                <button class="btn btn-primary" onclick="showAddPatientModal()">
+                    ➕ Add New Patient
+                </button>
+            </div>
+
+            <div class="search-container">
+                <input type="text" class="search-box" placeholder="🔍 Search patients by name, matric number, or department..." 
+                       onkeyup="searchPatients(this.value)">
+            </div>
+
+            <div class="table-container">
+                <table id="patientsTable">
+                    <thead>
+                        <tr>
+                            <th>Patient ID</th>
+                            <th>Name</th>
+                            <th>Matric Number</th>
+                            <th>Department</th>
+                            <th>Blood Type</th>
+                            <th>Last Visit</th>
+                            <th>Status</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="patientsTableBody">
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Appointments Tab -->
+        <div id="appointments" class="tab-content">
+            <div class="section-header">
+                <h2 class="section-title">Appointment Scheduling</h2>
+                <button class="btn btn-success" onclick="showAddAppointmentModal()">
+                    📅 Schedule Appointment
+                </button>
+            </div>
+
+            <div class="search-container">
+                <input type="text" class="search-box" placeholder="🔍 Search appointments..." 
+                       onkeyup="searchAppointments(this.value)">
+            </div>
+
+            <div class="table-container">
+                <table id="appointmentsTable">
+                    <thead>
+                        <tr>
+                            <th>Appointment ID</th>
+                            <th>Patient Name</th>
+                            <th>Date</th>
+                            <th>Time</th>
+                            <th>Type</th>
+                            <th>Doctor</th>
+                            <th>Status</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="appointmentsTableBody">
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Drug Inventory Tab -->
+        <div id="inventory" class="tab-content">
+            <div class="section-header">
+                <h2 class="section-title">Drug Inventory Management</h2>
+                <button class="btn btn-primary" onclick="showAddDrugModal()">
+                    💊 Add New Drug
+                </button>
+            </div>
+
+            <div class="alert alert-warning" id="lowStockAlert" style="display: none;">
+                ⚠️ Some items are running low on stock. Please reorder soon.
+            </div>
+
+            <div class="search-container">
+                <input type="text" class="search-box" placeholder="🔍 Search drugs..." 
+                       onkeyup="searchInventory(this.value)">
+            </div>
+
+            <div class="table-container">
+                <table id="inventoryTable">
+                    <thead>
+                        <tr>
+                            <th>Drug ID</th>
+                            <th>Name</th>
+                            <th>Category</th>
+                            <th>Current Stock</th>
+                            <th>Min Stock</th>
+                            <th>Expiry Date</th>
+                            <th>Status</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="inventoryTableBody">
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Referrals Tab -->
+        <div id="referrals" class="tab-content">
+            <div class="section-header">
+                <h2 class="section-title">Referral Tracking</h2>
+                <button class="btn btn-warning" onclick="showAddReferralModal()">
+                    🏥 New Referral
+                </button>
+            </div>
+
+            <div class="search-container">
+                <input type="text" class="search-box" placeholder="🔍 Search referrals..." 
+                       onkeyup="searchReferrals(this.value)">
+            </div>
+
+            <div class="table-container">
+                <table id="referralsTable">
+                    <thead>
+                        <tr>
+                            <th>Referral ID</th>
+                            <th>Patient Name</th>
+                            <th>Referred To</th>
+                            <th>Department</th>
+                            <th>Date</th>
+                            <th>Urgency</th>
+                            <th>Status</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="referralsTableBody">
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- Add Patient Modal -->
+    <div id="addPatientModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 class="modal-title">Add New Patient</h3>
+                <span class="close" onclick="closeModal('addPatientModal')">&times;</span>
+            </div>
+            <form id="addPatientForm">
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label>Full Name *</label>
+                        <input type="text" name="name" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Matric Number *</label>
+                        <input type="text" name="matric" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Age *</label>
+                        <input type="number" name="age" required min="16" max="100">
+                    </div>
+                    <div class="form-group">
+                        <label>Gender *</label>
+                        <select name="gender" required>
+                            <option value="">Select Gender</option>
+                            <option value="Male">Male</option>
+                            <option value="Female">Female</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Phone Number *</label>
+                        <input type="tel" name="phone" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Email Address *</label>
+                        <input type="email" name="email" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Department *</label>
+                        <input type="text" name="department" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Blood Type</label>
+                        <select name="bloodType">
+                            <option value="">Select Blood Type</option>
+                            <option value="A+">A+</option>
+                            <option value="A-">A-</option>
+                            <option value="B+">B+</option>
+                            <option value="B-">B-</option>
+                            <option value="AB+">AB+</option>
+                            <option value="AB-">AB-</option>
+                            <option value="O+">O+</option>
+                            <option value="O-">O-</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>Known Allergies</label>
+                    <textarea name="allergies" rows="3" placeholder="Enter any known allergies or 'None'"></textarea>
+                </div>
+                <div class="form-actions">
+                    <button type="button" class="btn" onclick="closeModal('addPatientModal')">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Add Patient</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Add Appointment Modal -->
+    <div id="addAppointmentModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 class="modal-title">Schedule New Appointment</h3>
+                <span class="close" onclick="closeModal('addAppointmentModal')">&times;</span>
+            </div>
+            <form id="addAppointmentForm">
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label>Patient *</label>
+                        <select name="patientId" required id="appointmentPatientSelect">
+                            <option value="">Select Patient</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Date *</label>
+                        <input type="date" name="date" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Time *</label>
+                        <input type="time" name="time" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Appointment Type *</label>
+                        <select name="type" required>
+                            <option value="">Select Type</option>
+                            <option value="General Consultation">General Consultation</option>
+                            <option value="Follow-up">Follow-up</option>
+                            <option value="Emergency">Emergency</option>
+                            <option value="Check-up">Check-up</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Doctor *</label>
+                        <select name="doctor" required class="doctor-select">
+                            <option value="">Select Doctor</option>
+                            <option value="1">Dr. Adeoye</option>
+                            <option value="2">Dr. Ogundimu</option>
+                            <option value="3">Dr. Sanni</option>
+                            <option value="4">Dr. Adebayo</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>Notes</label>
+                    <textarea name="notes" rows="3" placeholder="Additional notes or instructions"></textarea>
+                </div>
+                <div class="form-actions">
+                    <button type="button" class="btn" onclick="closeModal('addAppointmentModal')">Cancel</button>
+                    <button type="submit" class="btn btn-success">Schedule Appointment</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Load the corrected API script -->
+    <script src="./js/api.js"></script>
+</body>
+</html>

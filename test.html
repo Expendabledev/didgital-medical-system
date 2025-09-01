@@ -1,0 +1,679 @@
+
+    <script>
+        // Data storage
+        let patients = [
+            {
+                id: 'P001',
+                name: 'Adebayo Olumide',
+                matric: 'CSC/19/001',
+                age: 22,
+                gender: 'Male',
+                phone: '08123456789',
+                email: 'adebayo.o@student.lautech.edu.ng',
+                department: 'Computer Science',
+                bloodType: 'O+',
+                allergies: 'None',
+                lastVisit: '2025-08-01',
+                status: 'Active'
+            },
+            {
+                id: 'P002',
+                name: 'Fatima Ibrahim',
+                matric: 'ENG/20/045',
+                age: 21,
+                gender: 'Female',
+                phone: '08134567890',
+                email: 'fatima.i@student.lautech.edu.ng',
+                department: 'Engineering',
+                bloodType: 'A+',
+                allergies: 'Penicillin',
+                lastVisit: '2025-07-28',
+                status: 'Active'
+            },
+            {
+                id: 'P003',
+                name: 'Abiola Temitope',
+                matric: 'MED/21/078',
+                age: 20,
+                gender: 'Female',
+                phone: '08145678901',
+                email: 'abiola.t@student.lautech.edu.ng',
+                department: 'Medicine',
+                bloodType: 'B+',
+                allergies: 'Latex',
+                lastVisit: '2025-08-03',
+                status: 'Active'
+            }
+        ];
+
+        let appointments = [
+            {
+                id: 'A001',
+                patientId: 'P001',
+                patientName: 'Adebayo Olumide',
+                date: '2025-08-07',
+                time: '09:00',
+                type: 'General Consultation',
+                doctor: 'Dr. Adeoye',
+                status: 'Scheduled'
+            },
+            {
+                id: 'A002',
+                patientId: 'P002',
+                patientName: 'Fatima Ibrahim',
+                date: '2025-08-07',
+                time: '10:30',
+                type: 'Follow-up',
+                doctor: 'Dr. Ogundimu',
+                status: 'Confirmed'
+            },
+            {
+                id: 'A003',
+                patientId: 'P003',
+                patientName: 'Abiola Temitope',
+                date: '2025-08-08',
+                time: '14:00',
+                type: 'Check-up',
+                doctor: 'Dr. Sanni',
+                status: 'Scheduled'
+            }
+        ];
+
+        let inventory = [
+            {
+                id: 'D001',
+                name: 'Paracetamol 500mg',
+                category: 'Analgesic',
+                stock: 150,
+                minStock: 50,
+                expiry: '2026-12-31',
+                supplier: 'PharmaCorp Ltd'
+            },
+            {
+                id: 'D002',
+                name: 'Amoxicillin 250mg',
+                category: 'Antibiotic',
+                stock: 25,
+                minStock: 30,
+                expiry: '2025-11-15',
+                supplier: 'MedSupply Nigeria'
+            },
+            {
+                id: 'D003',
+                name: 'Ibuprofen 400mg',
+                category: 'Anti-inflammatory',
+                stock: 75,
+                minStock: 40,
+                expiry: '2026-06-20',
+                supplier: 'HealthCare Plus'
+            },
+            {
+                id: 'D004',
+                name: 'Vitamin C 1000mg',
+                category: 'Supplement',
+                stock: 200,
+                minStock: 80,
+                expiry: '2027-01-15',
+                supplier: 'PharmaCorp Ltd'
+            },
+            {
+                id: 'D005',
+                name: 'Cetirizine 10mg',
+                category: 'Antihistamine',
+                stock: 15,
+                minStock: 25,
+                expiry: '2025-10-30',
+                supplier: 'MedSupply Nigeria'
+            }
+        ];
+
+        let referrals = [
+            {
+                id: 'R001',
+                patientId: 'P001',
+                patientName: 'Adebayo Olumide',
+                referredTo: 'LAUTECH Teaching Hospital',
+                department: 'Cardiology',
+                reason: 'Heart palpitations - ECG required',
+                date: '2025-08-05',
+                status: 'Pending',
+                urgency: 'Normal'
+            },
+            {
+                id: 'R002',
+                patientId: 'P002',
+                patientName: 'Fatima Ibrahim',
+                referredTo: 'Bowen University Teaching Hospital',
+                department: 'Orthopedics',
+                reason: 'Suspected fracture - X-ray needed',
+                date: '2025-08-04',
+                status: 'Completed',
+                urgency: 'High'
+            },
+            {
+                id: 'R003',
+                patientId: 'P003',
+                patientName: 'Abiola Temitope',
+                referredTo: 'LAUTECH Teaching Hospital',
+                department: 'Dermatology',
+                reason: 'Skin condition assessment',
+                date: '2025-08-06',
+                status: 'Pending',
+                urgency: 'Low'
+            }
+        ];
+
+        // Utility functions
+        function generateId(prefix, array) {
+            const nextNumber = array.length + 1;
+            return `${prefix}${String(nextNumber).padStart(3, '0')}`;
+        }
+
+        function formatDate(dateString) {
+            const date = new Date(dateString);
+            return date.toLocaleDateString('en-GB');
+        }
+
+        function getTodayDate() {
+            return new Date().toISOString().split('T')[0];
+        }
+
+        // Tab management
+        function showTab(tabName) {
+            // Hide all tab contents
+            const tabContents = document.querySelectorAll('.tab-content');
+            tabContents.forEach(tab => tab.classList.remove('active'));
+
+            // Remove active class from all nav tabs
+            const navTabs = document.querySelectorAll('.nav-tab');
+            navTabs.forEach(tab => tab.classList.remove('active'));
+
+            // Show selected tab content
+            document.getElementById(tabName).classList.add('active');
+
+            // Add active class to clicked nav tab
+            event.target.classList.add('active');
+
+            // Load data for the selected tab
+            switch(tabName) {
+                case 'dashboard':
+                    updateDashboard();
+                    break;
+                case 'patients':
+                    loadPatientsTable();
+                    break;
+                case 'appointments':
+                    loadAppointmentsTable();
+                    populatePatientSelect();
+                    break;
+                case 'inventory':
+                    loadInventoryTable();
+                    checkLowStock();
+                    break;
+                case 'referrals':
+                    loadReferralsTable();
+                    break;
+            }
+        }
+
+        // Dashboard functions
+        function updateDashboard() {
+            document.getElementById('totalPatients').textContent = patients.length;
+            
+            const today = getTodayDate();
+            const todayAppointments = appointments.filter(app => app.date === today).length;
+            document.getElementById('todayAppointments').textContent = todayAppointments;
+
+            const lowStockItems = inventory.filter(item => item.stock <= item.minStock).length;
+            document.getElementById('lowStock').textContent = lowStockItems;
+
+            const pendingReferrals = referrals.filter(ref => ref.status === 'Pending').length;
+            document.getElementById('pendingReferrals').textContent = pendingReferrals;
+
+            // Show system alert
+            document.getElementById('systemAlert').style.display = 'block';
+        }
+
+        // Patient management functions
+        function loadPatientsTable() {
+            const tbody = document.getElementById('patientsTableBody');
+            tbody.innerHTML = '';
+
+            patients.forEach(patient => {
+                const row = `
+                    <tr>
+                        <td>${patient.id}</td>
+                        <td><strong>${patient.name}</strong><br><small>📧 ${patient.email}</small></td>
+                        <td>${patient.matric}</td>
+                        <td>${patient.department}</td>
+                        <td>${patient.bloodType || 'N/A'}</td>
+                        <td>${formatDate(patient.lastVisit)}</td>
+                        <td><span class="status-badge status-${patient.status.toLowerCase()}">${patient.status}</span></td>
+                        <td>
+                            <div class="action-buttons">
+                                <button class="btn btn-primary btn-sm" onclick="viewPatient('${patient.id}')">👁️ View</button>
+                                <button class="btn btn-warning btn-sm" onclick="editPatient('${patient.id}')">✏️ Edit</button>
+                            </div>
+                        </td>
+                    </tr>
+                `;
+                tbody.innerHTML += row;
+            });
+        }
+
+        function searchPatients(searchTerm) {
+            const filteredPatients = patients.filter(patient => 
+                patient.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
+                patient.matric.toLowerCase().includes(searchTerm.toLowerCase()) ||
+                patient.department.toLowerCase().includes(searchTerm.toLowerCase())
+            );
+
+            const tbody = document.getElementById('patientsTableBody');
+            tbody.innerHTML = '';
+
+            filteredPatients.forEach(patient => {
+                const row = `
+                    <tr>
+                        <td>${patient.id}</td>
+                        <td><strong>${patient.name}</strong><br><small>📧 ${patient.email}</small></td>
+                        <td>${patient.matric}</td>
+                        <td>${patient.department}</td>
+                        <td>${patient.bloodType || 'N/A'}</td>
+                        <td>${formatDate(patient.lastVisit)}</td>
+                        <td><span class="status-badge status-${patient.status.toLowerCase()}">${patient.status}</span></td>
+                        <td>
+                            <div class="action-buttons">
+                                <button class="btn btn-primary btn-sm" onclick="viewPatient('${patient.id}')">👁️ View</button>
+                                <button class="btn btn-warning btn-sm" onclick="editPatient('${patient.id}')">✏️ Edit</button>
+                            </div>
+                        </td>
+                    </tr>
+                `;
+                tbody.innerHTML += row;
+            });
+        }
+
+        // Appointment management functions
+        function loadAppointmentsTable() {
+            const tbody = document.getElementById('appointmentsTableBody');
+            tbody.innerHTML = '';
+
+            appointments.forEach(appointment => {
+                const row = `
+                    <tr>
+                        <td>${appointment.id}</td>
+                        <td><strong>${appointment.patientName}</strong></td>
+                        <td>${formatDate(appointment.date)}</td>
+                        <td>${appointment.time}</td>
+                        <td>${appointment.type}</td>
+                        <td>${appointment.doctor}</td>
+                        <td><span class="status-badge status-${appointment.status.toLowerCase()}">${appointment.status}</span></td>
+                        <td>
+                            <div class="action-buttons">
+                                <button class="btn btn-success btn-sm" onclick="confirmAppointment('${appointment.id}')">✅ Confirm</button>
+                                <button class="btn btn-danger btn-sm" onclick="cancelAppointment('${appointment.id}')">❌ Cancel</button>
+                            </div>
+                        </td>
+                    </tr>
+                `;
+                tbody.innerHTML += row;
+            });
+        }
+
+        function searchAppointments(searchTerm) {
+            const filteredAppointments = appointments.filter(appointment => 
+                appointment.patientName.toLowerCase().includes(searchTerm.toLowerCase()) ||
+                appointment.doctor.toLowerCase().includes(searchTerm.toLowerCase()) ||
+                appointment.type.toLowerCase().includes(searchTerm.toLowerCase())
+            );
+
+            const tbody = document.getElementById('appointmentsTableBody');
+            tbody.innerHTML = '';
+
+            filteredAppointments.forEach(appointment => {
+                const row = `
+                    <tr>
+                        <td>${appointment.id}</td>
+                        <td><strong>${appointment.patientName}</strong></td>
+                        <td>${formatDate(appointment.date)}</td>
+                        <td>${appointment.time}</td>
+                        <td>${appointment.type}</td>
+                        <td>${appointment.doctor}</td>
+                        <td><span class="status-badge status-${appointment.status.toLowerCase()}">${appointment.status}</span></td>
+                        <td>
+                            <div class="action-buttons">
+                                <button class="btn btn-success btn-sm" onclick="confirmAppointment('${appointment.id}')">✅ Confirm</button>
+                                <button class="btn btn-danger btn-sm" onclick="cancelAppointment('${appointment.id}')">❌ Cancel</button>
+                            </div>
+                        </td>
+                    </tr>
+                `;
+                tbody.innerHTML += row;
+            });
+        }
+
+        function populatePatientSelect() {
+            const select = document.getElementById('appointmentPatientSelect');
+            select.innerHTML = '<option value="">Select Patient</option>';
+            
+            patients.forEach(patient => {
+                const option = `<option value="${patient.id}">${patient.name} (${patient.matric})</option>`;
+                select.innerHTML += option;
+            });
+        }
+
+        // Inventory management functions
+        function loadInventoryTable() {
+            const tbody = document.getElementById('inventoryTableBody');
+            tbody.innerHTML = '';
+
+            inventory.forEach(item => {
+                const isLowStock = item.stock <= item.minStock;
+                const statusClass = isLowStock ? 'status-low-stock' : 'status-in-stock';
+                const statusText = isLowStock ? 'Low Stock' : 'In Stock';
+
+                const row = `
+                    <tr>
+                        <td>${item.id}</td>
+                        <td><strong>${item.name}</strong><br><small>📦 ${item.supplier}</small></td>
+                        <td>${item.category}</td>
+                        <td>${item.stock}</td>
+                        <td>${item.minStock}</td>
+                        <td>${formatDate(item.expiry)}</td>
+                        <td><span class="status-badge ${statusClass}">${statusText}</span></td>
+                        <td>
+                            <div class="action-buttons">
+                                <button class="btn btn-primary btn-sm" onclick="updateStock('${item.id}')">📦 Update</button>
+                                <button class="btn btn-warning btn-sm" onclick="editDrug('${item.id}')">✏️ Edit</button>
+                            </div>
+                        </td>
+                    </tr>
+                `;
+                tbody.innerHTML += row;
+            });
+        }
+
+        function searchInventory(searchTerm) {
+            const filteredInventory = inventory.filter(item => 
+                item.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
+                item.category.toLowerCase().includes(searchTerm.toLowerCase()) ||
+                item.supplier.toLowerCase().includes(searchTerm.toLowerCase())
+            );
+
+            const tbody = document.getElementById('inventoryTableBody');
+            tbody.innerHTML = '';
+
+            filteredInventory.forEach(item => {
+                const isLowStock = item.stock <= item.minStock;
+                const statusClass = isLowStock ? 'status-low-stock' : 'status-in-stock';
+                const statusText = isLowStock ? 'Low Stock' : 'In Stock';
+
+                const row = `
+                    <tr>
+                        <td>${item.id}</td>
+                        <td><strong>${item.name}</strong><br><small>📦 ${item.supplier}</small></td>
+                        <td>${item.category}</td>
+                        <td>${item.stock}</td>
+                        <td>${item.minStock}</td>
+                        <td>${formatDate(item.expiry)}</td>
+                        <td><span class="status-badge ${statusClass}">${statusText}</span></td>
+                        <td>
+                            <div class="action-buttons">
+                                <button class="btn btn-primary btn-sm" onclick="updateStock('${item.id}')">📦 Update</button>
+                                <button class="btn btn-warning btn-sm" onclick="editDrug('${item.id}')">✏️ Edit</button>
+                            </div>
+                        </td>
+                    </tr>
+                `;
+                tbody.innerHTML += row;
+            });
+        }
+
+        function checkLowStock() {
+            const lowStockItems = inventory.filter(item => item.stock <= item.minStock);
+            const alertElement = document.getElementById('lowStockAlert');
+            
+            if (lowStockItems.length > 0) {
+                alertElement.style.display = 'block';
+                alertElement.innerHTML = `⚠️ ${lowStockItems.length} item(s) are running low on stock: ${lowStockItems.map(item => item.name).join(', ')}`;
+            } else {
+                alertElement.style.display = 'none';
+            }
+        }
+
+        // Referral management functions
+        function loadReferralsTable() {
+            const tbody = document.getElementById('referralsTableBody');
+            tbody.innerHTML = '';
+
+            referrals.forEach(referral => {
+                const urgencyBadge = getUrgencyBadge(referral.urgency);
+                
+                const row = `
+                    <tr>
+                        <td>${referral.id}</td>
+                        <td><strong>${referral.patientName}</strong><br><small>📋 ${referral.reason}</small></td>
+                        <td>${referral.referredTo}</td>
+                        <td>${referral.department}</td>
+                        <td>${formatDate(referral.date)}</td>
+                        <td>${urgencyBadge}</td>
+                        <td><span class="status-badge status-${referral.status.toLowerCase()}">${referral.status}</span></td>
+                        <td>
+                            <div class="action-buttons">
+                                <button class="btn btn-success btn-sm" onclick="updateReferralStatus('${referral.id}', 'Completed')">✅ Complete</button>
+                                <button class="btn btn-primary btn-sm" onclick="viewReferral('${referral.id}')">👁️ View</button>
+                            </div>
+                        </td>
+                    </tr>
+                `;
+                tbody.innerHTML += row;
+            });
+        }
+
+        function searchReferrals(searchTerm) {
+            const filteredReferrals = referrals.filter(referral => 
+                referral.patientName.toLowerCase().includes(searchTerm.toLowerCase()) ||
+                referral.referredTo.toLowerCase().includes(searchTerm.toLowerCase()) ||
+                referral.department.toLowerCase().includes(searchTerm.toLowerCase())
+            );
+
+            const tbody = document.getElementById('referralsTableBody');
+            tbody.innerHTML = '';
+
+            filteredReferrals.forEach(referral => {
+                const urgencyBadge = getUrgencyBadge(referral.urgency);
+                
+                const row = `
+                    <tr>
+                        <td>${referral.id}</td>
+                        <td><strong>${referral.patientName}</strong><br><small>📋 ${referral.reason}</small></td>
+                        <td>${referral.referredTo}</td>
+                        <td>${referral.department}</td>
+                        <td>${formatDate(referral.date)}</td>
+                        <td>${urgencyBadge}</td>
+                        <td><span class="status-badge status-${referral.status.toLowerCase()}">${referral.status}</span></td>
+                        <td>
+                            <div class="action-buttons">
+                                <button class="btn btn-success btn-sm" onclick="updateReferralStatus('${referral.id}', 'Completed')">✅ Complete</button>
+                                <button class="btn btn-primary btn-sm" onclick="viewReferral('${referral.id}')">👁️ View</button>
+                            </div>
+                        </td>
+                    </tr>
+                `;
+                tbody.innerHTML += row;
+            });
+        }
+
+        function getUrgencyBadge(urgency) {
+            const badges = {
+                'High': '<span class="status-badge status-pending" style="background: rgba(231, 76, 60, 0.1); color: #e74c3c;">🔴 High</span>',
+                'Normal': '<span class="status-badge status-confirmed" style="background: rgba(243, 156, 18, 0.1); color: #f39c12;">🟡 Normal</span>',
+                'Low': '<span class="status-badge status-active" style="background: rgba(39, 174, 96, 0.1); color: #27ae60;">🟢 Low</span>'
+            };
+            return badges[urgency] || badges['Normal'];
+        }
+
+        // Modal functions
+        function showAddPatientModal() {
+            document.getElementById('addPatientModal').style.display = 'block';
+        }
+
+        function showAddAppointmentModal() {
+            populatePatientSelect();
+            document.getElementById('addAppointmentModal').style.display = 'block';
+        }
+
+        function closeModal(modalId) {
+            document.getElementById(modalId).style.display = 'none';
+        }
+
+        // Form submission handlers
+        document.getElementById('addPatientForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const formData = new FormData(e.target);
+            const newPatient = {
+                id: generateId('P', patients),
+                name: formData.get('name'),
+                matric: formData.get('matric'),
+                age: parseInt(formData.get('age')),
+                gender: formData.get('gender'),
+                phone: formData.get('phone'),
+                email: formData.get('email'),
+                department: formData.get('department'),
+                bloodType: formData.get('bloodType'),
+                allergies: formData.get('allergies') || 'None',
+                lastVisit: getTodayDate(),
+                status: 'Active'
+            };
+
+            patients.push(newPatient);
+            loadPatientsTable();
+            updateDashboard();
+            closeModal('addPatientModal');
+            e.target.reset();
+
+            alert('✅ Patient added successfully!');
+        });
+
+        document.getElementById('addAppointmentForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const formData = new FormData(e.target);
+            const patientId = formData.get('patientId');
+            const patient = patients.find(p => p.id === patientId);
+
+            const newAppointment = {
+                id: generateId('A', appointments),
+                patientId: patientId,
+                patientName: patient.name,
+                date: formData.get('date'),
+                time: formData.get('time'),
+                type: formData.get('type'),
+                doctor: formData.get('doctor'),
+                status: 'Scheduled'
+            };
+
+            appointments.push(newAppointment);
+            loadAppointmentsTable();
+            updateDashboard();
+            closeModal('addAppointmentModal');
+            e.target.reset();
+
+            alert('✅ Appointment scheduled successfully!');
+        });
+
+        // Action functions
+        function viewPatient(patientId) {
+            const patient = patients.find(p => p.id === patientId);
+            if (patient) {
+                alert(`Patient Details:\n\nName: ${patient.name}\nMatric: ${patient.matric}\nDepartment: ${patient.department}\nAge: ${patient.age}\nGender: ${patient.gender}\nPhone: ${patient.phone}\nEmail: ${patient.email}\nBlood Type: ${patient.bloodType}\nAllergies: ${patient.allergies}\nLast Visit: ${formatDate(patient.lastVisit)}`);
+            }
+        }
+
+        function editPatient(patientId) {
+            alert('Edit functionality would open a detailed form to modify patient information.');
+        }
+
+        function confirmAppointment(appointmentId) {
+            const appointment = appointments.find(a => a.id === appointmentId);
+            if (appointment) {
+                appointment.status = 'Confirmed';
+                loadAppointmentsTable();
+                alert('✅ Appointment confirmed successfully!');
+            }
+        }
+
+        function cancelAppointment(appointmentId) {
+            const index = appointments.findIndex(a => a.id === appointmentId);
+            if (index > -1) {
+                appointments.splice(index, 1);
+                loadAppointmentsTable();
+                updateDashboard();
+                alert('❌ Appointment cancelled successfully!');
+            }
+        }
+
+        function updateStock(drugId) {
+            const drug = inventory.find(d => d.id === drugId);
+            if (drug) {
+                const newStock = prompt(`Current stock: ${drug.stock}\nEnter new stock quantity:`, drug.stock);
+                if (newStock !== null && !isNaN(newStock) && newStock >= 0) {
+                    drug.stock = parseInt(newStock);
+                    loadInventoryTable();
+                    checkLowStock();
+                    updateDashboard();
+                    alert('✅ Stock updated successfully!');
+                }
+            }
+        }
+
+        function editDrug(drugId) {
+            alert('Edit drug functionality would open a detailed form to modify drug information.');
+        }
+
+        function updateReferralStatus(referralId, newStatus) {
+            const referral = referrals.find(r => r.id === referralId);
+            if (referral) {
+                referral.status = newStatus;
+                loadReferralsTable();
+                updateDashboard();
+                alert(`✅ Referral status updated to: ${newStatus}`);
+            }
+        }
+
+        function viewReferral(referralId) {
+            const referral = referrals.find(r => r.id === referralId);
+            if (referral) {
+                alert(`Referral Details:\n\nPatient: ${referral.patientName}\nReferred to: ${referral.referredTo}\nDepartment: ${referral.department}\nReason: ${referral.reason}\nDate: ${formatDate(referral.date)}\nUrgency: ${referral.urgency}\nStatus: ${referral.status}`);
+            }
+        }
+
+        function showAddDrugModal() {
+            alert('Add new drug functionality would open a form to add new medications to inventory.');
+        }
+
+        function showAddReferralModal() {
+            alert('New referral functionality would open a form to create patient referrals.');
+        }
+
+        // Initialize the application
+        document.addEventListener('DOMContentLoaded', function() {
+            updateDashboard();
+            loadPatientsTable();
+            
+            // Set minimum date for appointments to today
+            const dateInputs = document.querySelectorAll('input[type="date"]');
+            dateInputs.forEach(input => {
+                input.min = getTodayDate();
+            });
+
+            // Close modals when clicking outside
+            window.addEventListener('click', function(e) {
+                if (e.target.classList.contains('modal')) {
+                    e.target.style.display = 'none';
+                }
+            });
+        });
+    </script>
+

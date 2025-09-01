@@ -1,0 +1,48 @@
+<!-- Add this button to your dashboard.html for testing -->
+<button onclick="testConnection()" style="position: fixed; top: 10px; right: 10px; z-index: 9999; background: red; color: white; padding: 10px;">
+    Test API Connection
+</button>
+
+<script>
+async function testConnection() {
+    const endpoints = [
+        '/swepgroup2/api/dashboard/index.php',
+        '/swepgroup2/api/dashboard/',
+        'http://localhost/swepgroup2/api/dashboard/index.php',
+        'api/dashboard/index.php'
+    ];
+    
+    console.log('Testing multiple endpoint URLs...');
+    
+    for (const endpoint of endpoints) {
+        try {
+            console.log(`Testing: ${endpoint}`);
+            const response = await fetch(endpoint, {
+                credentials: 'include',
+                headers: {
+                    'Content-Type': 'application/json'
+                }
+            });
+            
+            console.log(`${endpoint} - Status: ${response.status}`);
+            
+            if (response.ok || response.status === 401) {
+                const text = await response.text();
+                console.log(`${endpoint} - Response:`, text.substring(0, 200));
+                
+                if (response.status === 401) {
+                    alert(`API is working but authentication required!\nWorking URL: ${endpoint}`);
+                } else {
+                    alert(`API is working!\nWorking URL: ${endpoint}`);
+                }
+                return;
+            }
+            
+        } catch (error) {
+            console.log(`${endpoint} - Error:`, error.message);
+        }
+    }
+    
+    alert('All endpoints failed. Check if your PHP server is running and the paths are correct.');
+}
+</script>
